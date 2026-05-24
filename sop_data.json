@@ -1,0 +1,60 @@
+{
+  "business": {
+    "name": "Bloom Aesthetics Clinic",
+    "hours": "Monday to Saturday, 9 AM to 7 PM",
+    "closed_days": ["Sunday"],
+    "contact": "WhatsApp or website"
+  },
+  "services": [
+    {
+      "name": "Botox",
+      "price_from": 200,
+      "currency": "GBP",
+      "details": "Anti-wrinkle injections. Prices start from £200 depending on areas treated."
+    },
+    {
+      "name": "Dermal Fillers",
+      "price_from": 250,
+      "currency": "GBP",
+      "details": "Lip, cheek, and facial contouring fillers. Prices start from £250."
+    },
+    {
+      "name": "Consultation",
+      "price_from": 0,
+      "currency": "GBP",
+      "details": "Initial consultations are completely free of charge."
+    }
+  ],
+  "booking": {
+    "methods": ["WhatsApp", "website"],
+    "cancellation_policy": "24-hour advance cancellation required to avoid a cancellation fee."
+  },
+  "escalation_triggers": [
+    "complaint",
+    "medical question",
+    "pricing negotiation",
+    "more than 2 unanswered questions"
+  ],
+  "faq": [
+    {
+      "question": "What services do you offer?",
+      "answer": "We offer Botox (from £200), Dermal Fillers (from £250), and free initial consultations."
+    },
+    {
+      "question": "How do I book an appointment?",
+      "answer": "You can book via WhatsApp or through our website."
+    },
+    {
+      "question": "What is your cancellation policy?",
+      "answer": "We require 24 hours notice for cancellations to avoid a cancellation fee."
+    },
+    {
+      "question": "What are your opening hours?",
+      "answer": "We are open Monday to Saturday, 9 AM to 7 PM. We are closed on Sundays."
+    },
+    {
+      "question": "Is the consultation free?",
+      "answer": "Yes, initial consultations are completely free."
+    }
+  ]
+}
