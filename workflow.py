@@ -4,35 +4,34 @@ Closira AI Customer Support Workflow
 A multi-stage AI-powered customer support agent for Bloom Aesthetics Clinic.
 
 Stages:
-  1. FAQ Answering    — Answer from SOP only, no hallucination
-  2. Lead Qualification — Ask 3 structured questions, store answers
-  3. Escalation Detection — Detect complaint / uncertainty / out-of-scope
-  4. Conversation Summary — Structured session summary
+  1. FAQ Answering       — Answer from SOP only, no hallucination
+  2. Lead Qualification  — Ask 3 structured questions, store answers
+  3. Escalation Detection— Detect complaint / uncertainty / out-of-scope
+  4. Conversation Summary— Structured session summary
 
 Usage:
     python workflow.py                  # interactive CLI session
-    python workflow.py --demo <n>       # run a pre-built demo scenario (1–5)
+    python workflow.py --demo <n>       # run a pre-built demo scenario (1-5)
 """
 
 import json
 import os
 import re
-import sys
+import time
 import argparse
 from datetime import datetime
 from typing import Optional
-from anthropic import Anthropic
+from google import genai
+from google.genai import types
 
-# ─── Configuration ────────────────────────────────────────────────────────────
+# ── Configuration ─────────────────────────────────────────────────────────────
 
 SOP_PATH = os.path.join(os.path.dirname(__file__), "sop_data.json")
-
 with open(SOP_PATH) as f:
     SOP = json.load(f)
-
 SOP_TEXT = json.dumps(SOP, indent=2)
 
-# ─── Prompts ──────────────────────────────────────────────────────────────────
+# ── System Prompt ─────────────────────────────────────────────────────────────
 
 SYSTEM_PROMPT = f"""You are Bloom, a friendly and professional AI assistant for Bloom Aesthetics Clinic.
 You help customers via chat with questions, bookings, and information about our services.
@@ -67,7 +66,7 @@ CORE RULES — follow every one strictly:
 
 4. CONVERSATION SUMMARY
    - When the user says "end session", "bye", "goodbye", "that's all", or similar,
-     output a structured summary using EXACTLY this format (fill in each field):
+     output a structured summary using EXACTLY this format:
 
 SESSION_SUMMARY:
 Customer Intent: <what the customer was trying to achieve>
@@ -77,7 +76,7 @@ Qualification Data:
   - Booking Timeline: <answer or "not collected">
 SOP Gaps: <topics the customer asked about that were not in the SOP, or "None">
 Escalation Required: <Yes / No — and reason if Yes>
-Recommended Next Action: <e.g. "Book free consultation", "Transfer to human agent", "Follow up via WhatsApp">
+Recommended Next Action: <specific next step>
 
 5. TONE & PERSONA
    - Warm, professional, and concise. Think: polished receptionist, not a chatbot.
@@ -91,14 +90,12 @@ Recommended Next Action: <e.g. "Book free consultation", "Transfer to human agen
      Then escalate with reason "low_confidence".
 """
 
-# ─── Escalation Detection ─────────────────────────────────────────────────────
+# ── Escalation Detection ──────────────────────────────────────────────────────
 
 ESCALATION_PATTERN = re.compile(r"ESCALATE:(\{.*?\})", re.DOTALL)
-SUMMARY_PATTERN = re.compile(r"SESSION_SUMMARY:(.*)", re.DOTALL)
 
 
 def parse_escalation(text: str) -> Optional[dict]:
-    """Extract ESCALATE:{...} block from model output if present."""
     match = ESCALATION_PATTERN.search(text)
     if match:
         try:
@@ -109,52 +106,71 @@ def parse_escalation(text: str) -> Optional[dict]:
 
 
 def clean_response(text: str) -> str:
-    """Strip the machine-readable ESCALATE block from displayed text."""
     return ESCALATION_PATTERN.sub("", text).strip()
 
 
 def log_escalation(escalation: dict, session_log: list):
-    """Record escalation event to session log."""
-    entry = {
+    session_log.append({
         "event": "ESCALATION",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now().isoformat(),
         **escalation,
-    }
-    session_log.append(entry)
+    })
     print("\n" + "=" * 60)
-    print("🚨  ESCALATION TRIGGERED")
+    print("ESCALATION TRIGGERED")
     print(f"    Reason : {escalation.get('reason', 'N/A')}")
     print(f"    Detail : {escalation.get('detail', 'N/A')}")
-    print("    → Handing off to a human agent. Session flagged.")
+    print("    -> Handing off to a human agent. Session flagged.")
     print("=" * 60 + "\n")
 
 
-# ─── Session Runner ────────────────────────────────────────────────────────────
+def call_gemini_with_retry(chat, user_input: str, max_attempts: int = 5) -> str:
+    """Call Gemini with automatic retry on rate limit errors."""
+    for attempt in range(max_attempts):
+        try:
+            response = chat.send_message(user_input)
+            return response.text
+        except Exception as e:
+            err = str(e)
+            if "429" in err or "quota" in err.lower() or "rate" in err.lower():
+                wait = 30 * (attempt + 1)
+                print(f"\n[Rate limit hit — waiting {wait}s then retrying...]\n")
+                time.sleep(wait)
+            else:
+                raise
+    raise RuntimeError("Could not get a response after 5 attempts. Please try again later.")
+
+
+# ── Session Runner ────────────────────────────────────────────────────────────
 
 def run_session(demo_messages: Optional[list] = None):
-    """
-    Run a full customer support session.
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        print("ERROR: GEMINI_API_KEY environment variable not set.")
+        print("Run:  set GEMINI_API_KEY=AIza...")
+        return
 
-    demo_messages: if provided, feed these as user turns automatically (for demos).
-    """
-    client = Anthropic()
-    conversation: list[dict] = []
+    client = genai.Client(api_key=api_key)
+    chat = client.chats.create(
+        model="gemini-2.0-flash",
+        config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT),
+    )
+
     session_log: list[dict] = []
     escalated = False
     session_ended = False
 
-    print("\n" + "━" * 60)
-    print("  🌸  Bloom Aesthetics Clinic — AI Support")
-    print("━" * 60)
+    print("\n" + "=" * 60)
+    print("  Bloom Aesthetics Clinic -- AI Support")
+    print("=" * 60)
     print("  Type your message and press Enter.")
     print("  Say 'bye' or 'end session' to close and get a summary.")
     print("  Type 'quit' to exit without summary.")
-    print("━" * 60 + "\n")
+    print("=" * 60 + "\n")
 
     demo_index = 0
 
     while not session_ended:
-        # ── Get user input ──────────────────────────────────────────────────
+        # Get user input
         if demo_messages is not None:
             if demo_index >= len(demo_messages):
                 break
@@ -174,60 +190,50 @@ def run_session(demo_messages: Optional[list] = None):
             print("\n[Session closed without summary]")
             break
 
-        # ── Add to conversation history ────────────────────────────────────
-        conversation.append({"role": "user", "content": user_input})
         session_log.append({
             "event": "USER",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now().isoformat(),
             "text": user_input,
         })
 
-        # ── Call Claude ────────────────────────────────────────────────────
-        response = client.messages.create(
-            model="claude-sonnet-4-20250514",
-            max_tokens=1024,
-            system=SYSTEM_PROMPT,
-            messages=conversation,
-        )
-        raw_reply = response.content[0].text
+        # Call Gemini
+        try:
+            raw_reply = call_gemini_with_retry(chat, user_input)
+        except RuntimeError as e:
+            print(f"\n[{e}]")
+            break
 
-        # ── Process escalation flags ───────────────────────────────────────
         escalation = parse_escalation(raw_reply)
         visible_reply = clean_response(raw_reply)
 
-        # ── Check for session summary ──────────────────────────────────────
         if "SESSION_SUMMARY:" in raw_reply:
             session_ended = True
-            print(f"\nBloom: {visible_reply}\n")
-        else:
-            print(f"\nBloom: {visible_reply}\n")
 
-        # ── Log and announce escalation ────────────────────────────────────
+        print(f"\nBloom: {visible_reply}\n")
+
         if escalation and not escalated:
             escalated = True
             log_escalation(escalation, session_log)
 
-        # ── Store assistant turn (raw, for multi-turn continuity) ──────────
-        conversation.append({"role": "assistant", "content": raw_reply})
         session_log.append({
             "event": "AGENT",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now().isoformat(),
             "text": visible_reply,
             "escalation": escalation,
         })
 
-    # ── Save session log ───────────────────────────────────────────────────
-    log_path = f"session_log_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    # Save session log
+    log_path = f"session_log_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     with open(log_path, "w") as f:
         json.dump(session_log, f, indent=2)
-    print(f"\n[Session log saved → {log_path}]")
+    print(f"\n[Session log saved -> {log_path}]")
 
 
-# ─── Demo Scenarios ────────────────────────────────────────────────────────────
+# ── Demo Scenarios ────────────────────────────────────────────────────────────
 
 DEMO_SCENARIOS = {
     1: {
-        "name": "In-SOP Question — Botox Pricing",
+        "name": "In-SOP Question -- Botox Pricing",
         "messages": [
             "Hi, what are your Botox prices?",
             "And how do I book?",
@@ -243,7 +249,7 @@ DEMO_SCENARIOS = {
         ],
     },
     3: {
-        "name": "Escalation — Complaint / Angry Sentiment",
+        "name": "Escalation -- Complaint / Angry Sentiment",
         "messages": [
             "I came in last week and the results were terrible. I'm really unhappy.",
             "I want a refund. This is unacceptable.",
@@ -264,7 +270,7 @@ DEMO_SCENARIOS = {
         "messages": [
             "Hello! What treatments do you offer?",
             "How much does Botox cost?",
-            "Can Botox cause nerve damage?",  # triggers medical escalation
+            "Can Botox cause nerve damage?",
             "Okay, I'd still like to book a consultation.",
             "I'm interested in Botox, it's my first time, and I'm free this weekend.",
             "Thanks so much. End session.",
@@ -273,7 +279,7 @@ DEMO_SCENARIOS = {
 }
 
 
-# ─── Entry Point ──────────────────────────────────────────────────────────────
+# ── Entry Point ───────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Closira AI Support Workflow")
@@ -281,7 +287,7 @@ if __name__ == "__main__":
         "--demo",
         type=int,
         choices=list(DEMO_SCENARIOS.keys()),
-        help="Run a pre-built demo scenario (1–5)",
+        help="Run a pre-built demo scenario (1-5)",
     )
     args = parser.parse_args()
 
