@@ -151,7 +151,7 @@ Fields:
 
 ## 7. Multi-Turn Memory
 
-All conversation history is passed in full on every API call (`messages=[...]`). This gives the model full context across the session, enabling:
+All conversation history is passed in full on every API call (the Gemini chat session). This gives the model full context across the session, enabling:
 - Coherent follow-up handling
 - Accurate qualification data collection (spread across multiple turns)
 - Accurate summary generation (the model has seen the whole conversation)
@@ -163,7 +163,7 @@ All conversation history is passed in full on every API call (`messages=[...]`).
 | Limitation | Trade-off Made |
 |---|---|
 | No semantic similarity / RAG | SOP is small enough that full injection is sufficient and simpler |
-| No confidence score | Claude doesn't expose token probabilities; rule-based triggers are more reliable in practice |
+| No confidence score | LLM APIs don't expose usable confidence scores; rule-based triggers are more reliable in practice |
 | Escalation is permanent per session | Once escalated, the human agent owns the session; resetting mid-session would be confusing |
 | No persistent storage | Session log written to local JSON; a production system would write to a database |
 | Demo runs as CLI | No frontend built per assignment instructions |

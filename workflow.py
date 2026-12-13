@@ -30,6 +30,7 @@ SOP_PATH = os.path.join(os.path.dirname(__file__), "sop_data.json")
 with open(SOP_PATH) as f:
     SOP = json.load(f)
 SOP_TEXT = json.dumps(SOP, indent=2)
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
 
 # ── System Prompt ─────────────────────────────────────────────────────────────
 
@@ -131,7 +132,8 @@ def call_gemini_with_retry(chat, user_input: str, max_attempts: int = 5) -> str:
             return response.text
         except Exception as e:
             err = str(e)
-            if "429" in err or "quota" in err.lower() or "rate" in err.lower():
+            low = err.lower()
+            if "429" in err or "resource_exhausted" in low or "quota" in low or "rate limit" in low:
                 wait = 30 * (attempt + 1)
                 print(f"\n[Rate limit hit — waiting {wait}s then retrying...]\n")
                 time.sleep(wait)
@@ -146,12 +148,12 @@ def run_session(demo_messages: Optional[list] = None):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         print("ERROR: GEMINI_API_KEY environment variable not set.")
-        print("Run:  set GEMINI_API_KEY=AIza...")
+        print("Run:  export GEMINI_API_KEY=...   (Windows: set GEMINI_API_KEY=...)")
         return
 
     client = genai.Client(api_key=api_key)
     chat = client.chats.create(
-        model="gemini-2.0-flash",
+        model=MODEL,
         config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT),
     )
 
