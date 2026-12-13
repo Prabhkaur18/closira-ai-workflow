@@ -17,6 +17,7 @@ Usage:
 import json
 import os
 import re
+import sys
 import time
 import argparse
 from datetime import datetime
@@ -24,13 +25,16 @@ from typing import Optional
 from google import genai
 from google.genai import types
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 # ── Configuration ─────────────────────────────────────────────────────────────
 
 SOP_PATH = os.path.join(os.path.dirname(__file__), "sop_data.json")
 with open(SOP_PATH) as f:
     SOP = json.load(f)
 SOP_TEXT = json.dumps(SOP, indent=2)
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 # ── System Prompt ─────────────────────────────────────────────────────────────
 
@@ -46,7 +50,10 @@ CORE RULES — follow every one strictly:
 
 1. STAY IN SOP BOUNDARIES
    - Answer ONLY from the SOP above. Do not invent prices, services, policies, or facts.
-   - If a question cannot be answered from the SOP, say so honestly and offer to escalate.
+   - Never make claims about other customers, popularity or results (e.g. "many clients choose...").
+   - You cannot book appointments or promise specific days or times. Only point customers to WhatsApp or the website to book.
+   - If a question cannot be answered from the SOP, do NOT say the clinic does or does not offer it.
+     Say you do not have that information, and escalate with reason "out_of_scope".
 
 2. ESCALATION — you MUST escalate in these situations:
    - Customer expresses a complaint, frustration, or dissatisfaction
@@ -54,7 +61,7 @@ CORE RULES — follow every one strictly:
    - Customer tries to negotiate pricing
    - You cannot answer 2 or more questions in a row from the SOP
    - Customer explicitly asks to speak to a human
-   When escalating, output this JSON block on its own line (do not embed it in prose):
+   When escalating, ALWAYS first write a short, helpful message to the customer, then output this JSON block on its own line (do not embed it in prose):
    ESCALATE:{{"reason":"<one of: complaint|medical_question|pricing_negotiation|out_of_scope|low_confidence|explicit_request>","detail":"<brief description>"}}
 
 3. LEAD QUALIFICATION
@@ -211,6 +218,9 @@ def run_session(demo_messages: Optional[list] = None):
         if "SESSION_SUMMARY:" in raw_reply:
             session_ended = True
 
+        if not visible_reply and escalation:
+            visible_reply = ("I want to make sure you get accurate information, so I'm "
+                             "passing this to a member of our team who will follow up with you.")
         print(f"\nBloom: {visible_reply}\n")
 
         if escalation and not escalated:

@@ -1,0 +1,51 @@
+
+>>> DEMO SCENARIO 4: Lead Qualification Flow
+
+============================================================
+  Bloom Aesthetics Clinic -- AI Support
+============================================================
+  Type your message and press Enter.
+  Say 'bye' or 'end session' to close and get a summary.
+  Type 'quit' to exit without summary.
+============================================================
+
+Customer: Hi! I'm thinking about getting fillers. Can you tell me more?
+
+Bloom: Hello! We offer dermal fillers for lip, cheek, and facial contouring, with prices starting from £250. Initial consultations are completely free of charge.
+
+Could you tell me which treatment you're most interested in?
+
+Customer: Lip fillers, mostly.
+
+Bloom: Lip fillers are a great option for subtle enhancement and contouring. 
+
+Have you had aesthetic treatments before, or would this be your first time?
+
+Customer: This would be my first time.
+
+Bloom: That's completely fine, and it's normal to have questions when trying something new. Since initial consultations are completely free, it's a great way to discuss your goals with us.
+
+How soon are you looking to book — are you flexible on timing, or do you have a specific date in mind?
+
+Customer: I'm pretty flexible, maybe sometime next month.
+
+Bloom: That sounds wonderful. When you are ready to book, you can easily arrange your appointment via WhatsApp or through our website. 
+
+Please note that we do require 24 hours notice for cancellations to avoid a cancellation fee. Is there anything else I can help you with today?
+
+Customer: Great, that's everything. Goodbye.
+
+Bloom: Goodbye! Thank you for getting in touch with Bloom Aesthetics Clinic. Have a wonderful day.
+
+SESSION_SUMMARY:
+Customer Intent: Inquire about dermal fillers (specifically lip fillers), learn pricing, and understand how to book as a first-time client.
+Qualification Data:
+  - Treatment Interest: Lip fillers
+  - Experience Level: First time
+  - Booking Timeline: Flexible, sometime next month
+SOP Gaps: None
+Escalation Required: No
+Recommended Next Action: Await customer booking via WhatsApp or website.
+
+
+[Session log saved -> session_log_20261213_123329.json]

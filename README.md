@@ -22,7 +22,7 @@ python workflow.py                    # interactive
 python workflow.py --demo 1           # scripted scenarios 1-5
 ```
 
-The model defaults to `gemini-3.5-flash`; override it with `GEMINI_MODEL`. Each session writes a `session_log_*.json` file (git-ignored).
+The model defaults to `gemini-3.5-flash-lite`; override it with `GEMINI_MODEL`. Each session writes a `session_log_*.json` file (git-ignored).
 
 ## Design
 
@@ -37,3 +37,9 @@ See [prompt_design.md](prompt_design.md) for the system prompt, how hallucinatio
 - CLI only, no web UI; no database (local JSON logs)
 - Escalation relies on the model following the prompt; there is no separate classifier
 - Small SOP, so full injection is used instead of retrieval
+
+## Test transcripts
+
+`test_transcripts/demo1.txt` to `demo5.txt` are unedited output of `python workflow.py --demo N` using `gemini-3.5-flash-lite`. Two issues were found and fixed by changing the prompt: the bot claimed the clinic did not offer services missing from the SOP, and it sometimes replied with no text when escalating.
+
+Known remaining limits: in demo 5 the bot repeats a qualification question the customer already answered, and the model occasionally adds small filler phrases.

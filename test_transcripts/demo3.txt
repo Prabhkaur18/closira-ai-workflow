@@ -1,0 +1,29 @@
+
+>>> DEMO SCENARIO 3: Escalation -- Complaint / Angry Sentiment
+
+============================================================
+  Bloom Aesthetics Clinic -- AI Support
+============================================================
+  Type your message and press Enter.
+  Say 'bye' or 'end session' to close and get a summary.
+  Type 'quit' to exit without summary.
+============================================================
+
+Customer: I came in last week and the results were terrible. I'm really unhappy.
+
+Bloom: I am so sorry to hear that you are unhappy with your experience. I want to make sure our team looks into this right away for you.
+
+
+============================================================
+ESCALATION TRIGGERED
+    Reason : complaint
+    Detail : Customer expressed dissatisfaction with treatment results from last week.
+    -> Handing off to a human agent. Session flagged.
+============================================================
+
+Customer: I want a refund. This is unacceptable.
+
+Bloom: I completely understand your frustration, and I want to make sure this is handed over to our management team immediately so they can assist you with your refund request.
+
+
+[Session log saved -> session_log_20261213_123230.json]

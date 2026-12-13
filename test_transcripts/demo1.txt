@@ -1,0 +1,39 @@
+
+>>> DEMO SCENARIO 1: In-SOP Question -- Botox Pricing
+
+============================================================
+  Bloom Aesthetics Clinic -- AI Support
+============================================================
+  Type your message and press Enter.
+  Say 'bye' or 'end session' to close and get a summary.
+  Type 'quit' to exit without summary.
+============================================================
+
+Customer: Hi, what are your Botox prices?
+
+Bloom: Hello! Botox prices start from £200, depending on the areas treated. 
+
+To help me give you the best information, could you tell me which treatment you're most interested in?
+
+Customer: And how do I book?
+
+Bloom: You can book an appointment easily via WhatsApp or through our website. 
+
+To help us tailor your experience, could you let me know if you have had aesthetic treatments before, or would this be your first time?
+
+Customer: Thanks, that's all I needed. Goodbye.
+
+Bloom: SESSION_SUMMARY:
+Customer Intent: Inquire about Botox pricing and booking methods
+Qualification Data:
+  - Treatment Interest: Botox
+  - Experience Level: not collected
+  - Booking Timeline: not collected
+SOP Gaps: None
+Escalation Required: No
+Recommended Next Action: Wait for customer to book via WhatsApp or website
+
+Goodbye! Have a wonderful day, and please feel free to reach out on WhatsApp or via our website whenever you are ready to book.
+
+
+[Session log saved -> session_log_20261213_123215.json]

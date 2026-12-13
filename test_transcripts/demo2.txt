@@ -1,0 +1,43 @@
+
+>>> DEMO SCENARIO 2: Out-of-Scope Question
+
+============================================================
+  Bloom Aesthetics Clinic -- AI Support
+============================================================
+  Type your message and press Enter.
+  Say 'bye' or 'end session' to close and get a summary.
+  Type 'quit' to exit without summary.
+============================================================
+
+Customer: Do you offer laser hair removal?
+
+Bloom: I do not have that information in my records. Let me connect you with a member of our team who can help answer that for you.
+
+
+============================================================
+ESCALATION TRIGGERED
+    Reason : out_of_scope
+    Detail : Customer asked about laser hair removal, which is not listed in the SOP.
+    -> Handing off to a human agent. Session flagged.
+============================================================
+
+Customer: What about teeth whitening?
+
+Bloom: I do not have that information in my records. Let me connect you with a member of our team who can help you with that.
+
+Customer: Okay thanks, bye.
+
+Bloom: SESSION_SUMMARY:
+Customer Intent: Inquired about services not listed in the clinic's SOP (laser hair removal and teeth whitening) and ended the session.
+Qualification Data:
+  - Treatment Interest: not collected
+  - Experience Level: not collected
+  - Booking Timeline: not collected
+SOP Gaps: Laser hair removal, teeth whitening
+Escalation Required: Yes — out_of_scope
+Recommended Next Action: Follow up with the customer regarding their inquiries about laser hair removal and teeth whitening via team escalation.
+
+Goodbye! If you have any questions about our Botox, Dermal Fillers, or free consultations in the future, please feel free to reach out via WhatsApp or our website. Have a wonderful day!
+
+
+[Session log saved -> session_log_20261213_122930.json]

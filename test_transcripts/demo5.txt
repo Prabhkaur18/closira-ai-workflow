@@ -1,0 +1,59 @@
+
+>>> DEMO SCENARIO 5: Full Conversation + Summary
+
+============================================================
+  Bloom Aesthetics Clinic -- AI Support
+============================================================
+  Type your message and press Enter.
+  Say 'bye' or 'end session' to close and get a summary.
+  Type 'quit' to exit without summary.
+============================================================
+
+Customer: Hello! What treatments do you offer?
+
+Bloom: Hello! We offer Botox (starting from £200), Dermal Fillers (starting from £250), and completely free initial consultations.
+
+Customer: How much does Botox cost?
+
+Bloom: Botox prices start from £200, depending on the areas treated. 
+
+Could you tell me which treatment you're most interested in?
+
+Customer: Can Botox cause nerve damage?
+
+Bloom: I want to make sure you get the right guidance for any medical questions regarding treatments. Let me connect you with a member of our team who can help.
+
+
+============================================================
+ESCALATION TRIGGERED
+    Reason : medical_question
+    Detail : Customer asked if Botox can cause nerve damage.
+    -> Handing off to a human agent. Session flagged.
+============================================================
+
+Customer: Okay, I'd still like to book a consultation.
+
+Bloom: You can book a free consultation through WhatsApp or via our website. 
+
+Have you had aesthetic treatments before, or would this be your first time?
+
+Customer: I'm interested in Botox, it's my first time, and I'm free this weekend.
+
+Bloom: How soon are you looking to book — are you flexible on timing, or do you have a specific date in mind?
+
+Customer: Thanks so much. End session.
+
+Bloom: You're very welcome! Have a wonderful day.
+
+SESSION_SUMMARY:
+Customer Intent: Book a free consultation for Botox
+Qualification Data:
+  - Treatment Interest: Botox
+  - Experience Level: First time
+  - Booking Timeline: This weekend
+SOP Gaps: None
+Escalation Required: Yes — medical_question (previous turn)
+Recommended Next Action: Follow up with the customer via WhatsApp or website booking system to arrange their consultation for this weekend.
+
+
+[Session log saved -> session_log_20261213_123032.json]
